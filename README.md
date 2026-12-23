@@ -1,4 +1,8 @@
-# Neuro Parking
+# # Neuro Parking 🚗
+
+**Live Demo:** [https://neuro-parking-ov53.onrender.com](https://neuro-parking-ov53.onrender.com)
+
+An AI-powered smart parking management system.
 
 An AI/ML smart parking system. Drivers see live bay availability on a painted-bay map, get an occupancy forecast for the next hours, a fair dynamic price and an AI-picked bay, then book and enter with a QR ticket. Operators get live operations, revenue, demand heatmaps and a model that flags suspicious sessions.
 
