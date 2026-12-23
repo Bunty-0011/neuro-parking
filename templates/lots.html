@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Find parking | Neuro Parking{% endblock %}
+{% block page %}lots{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-head" data-level="P1">
+    <h1>Find a car park</h1>
+    <p>Live bay counts from the sensors, plus the forecast for the next six hours. The coloured edge shows how busy a lot is right now.</p>
+  </div>
+  <div class="filters" role="group" aria-label="Filters">
+    <button class="chip" type="button" data-filter="ev" aria-pressed="false" data-tip="Only lots with at least one free EV charging bay">EV bays free</button>
+    <button class="chip" type="button" data-filter="covered" aria-pressed="false" data-tip="Only lots with a roof, handy in rain and summer sun">Covered</button>
+    <button class="chip" type="button" data-filter="open" aria-pressed="false" data-tip="Hide lots that are closed right now">Open now</button>
+    <label class="sr-only" for="sort">Sort lots</label>
+    <select class="select" id="sort" data-tip="Change the order of the list">
+      <option value="free">Most free bays</option>
+      <option value="price">Lowest price now</option>
+      <option value="quiet">Quietest in 2 hours</option>
+    </select>
+  </div>
+  <div class="lot-list" id="lotList" aria-live="polite">
+    {% for i in range(4) %}<div class="lot-row"><div class="skeleton" style="height:54px;width:54px"></div><div class="skeleton" style="height:60px"></div></div>{% endfor %}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/lots.js') }}?v={{ asset_v }}"></script>{% endblock %}

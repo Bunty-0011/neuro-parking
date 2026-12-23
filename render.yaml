@@ -1,0 +1,25 @@
+# One-click deploy on Render: New > Blueprint > pick this repo.
+services:
+  - type: web
+    name: neuro-parking
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt && python -m ml.train
+    startCommand: gunicorn app:app --workers 1 --threads 4 --timeout 120 --bind 0.0.0.0:$PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ADMIN_PASSWORD
+        generateValue: true
+      - key: SESSION_COOKIE_SECURE
+        value: "1"
+      - key: TRUST_PROXY
+        value: "1"
+      - key: APP_TZ
+        value: Asia/Kolkata
+      # Free plan has no persistent disk: the database re-seeds itself on every restart,
+      # which is perfect for demos. For real data use a paid plan + disk and set
+      # DATABASE_PATH=/var/data/neuro.db

@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Operations | Neuro Parking{% endblock %}
+{% block page %}admin{% endblock %}
+{% block content %}
+<div class="container wide">
+  <div class="admin-shell">
+    <nav class="admin-nav" role="tablist" aria-label="Operations sections" aria-orientation="vertical">
+      <div class="admin-nav-head">Operations</div>
+      <button role="tab" id="tab-overview" data-tip="Today's numbers, revenue and demand at a glance" data-tab="overview" aria-controls="pane-overview" aria-selected="true"><svg><use href="#i-grid"/></svg>Overview</button>
+      <button role="tab" id="tab-lots" data-tip="Add car parks, change rates and hours, design the bay layout" data-tab="lots" aria-controls="pane-lots" aria-selected="false" tabindex="-1"><svg><use href="#i-lot"/></svg>Lots and bays</button>
+      <button role="tab" id="tab-bookings" data-tip="Search every reservation and act on it" data-tab="bookings" aria-controls="pane-bookings" aria-selected="false" tabindex="-1"><svg><use href="#i-ticket"/></svg>Bookings</button>
+      <button role="tab" id="tab-users" data-tip="Make operators, disable accounts, see who parks most" data-tab="users" aria-controls="pane-users" aria-selected="false" tabindex="-1"><svg><use href="#i-users"/></svg>Users</button>
+      <button role="tab" id="tab-alerts" data-tip="Sessions the AI flagged as unusual" data-tab="alerts" aria-controls="pane-alerts" aria-selected="false" tabindex="-1"><svg><use href="#i-alert"/></svg>Alerts<span class="nav-badge" id="alertBadge" hidden></span></button>
+      <button role="tab" id="tab-settings" data-tip="Booking fee, price floor and cap, rain and event modes, model report" data-tab="settings" aria-controls="pane-settings" aria-selected="false" tabindex="-1"><svg><use href="#i-sliders"/></svg>Pricing and AI</button>
+      <a class="admin-nav-link" href="/lots" data-tip="See the app the way drivers do">Open driver view</a>
+    </nav>
+
+    <div class="admin-main">
+      <!-- ================= overview ================= -->
+      <section class="pane" id="pane-overview" role="tabpanel" aria-labelledby="tab-overview">
+        <div class="pane-head">
+          <div><h1>Overview</h1><p>Live lots, revenue and demand. <span id="condNote"></span></p></div>
+          <div class="pane-actions">
+            <button class="btn btn-primary" type="button" data-act="add-lot" data-tip="Create a new car park with its own bay layout"><svg><use href="#i-plus"/></svg>Add parking location</button>
+            <button class="btn btn-ghost" type="button" data-act="add-bays" data-tip="Add one or more bays to an existing car park"><svg><use href="#i-plus"/></svg>Add bays</button>
+          </div>
+        </div>
+        <div class="kpi-strip" id="kpis"></div>
+        <div class="admin-grid">
+          <section class="panel span-7"><div class="panel-head"><h2>Revenue, last 14 days</h2></div><div class="chart-box md"><canvas id="revChart" role="img" aria-label="Revenue per day"></canvas></div></section>
+          <section class="panel span-5"><div class="panel-head"><h2>Lots right now</h2></div><div id="lotsNow"></div></section>
+          <section class="panel span-8">
+            <div class="panel-head"><h2>Actual vs forecast</h2><label class="sr-only" for="histLot">Lot</label><select class="select" id="histLot" style="width:auto;min-height:36px"></select></div>
+            <div class="chart-box sm"><canvas id="histChart" role="img" aria-label="Actual and predicted occupancy"></canvas></div>
+            <p class="help">The forecast line is made without weather knowledge, so rainy days show up as gaps. Switch on rain mode in Pricing and AI to see the model react.</p>
+          </section>
+          <section class="panel span-4"><div class="panel-head"><h2>Revenue by lot</h2><span class="muted small">30 days</span></div><div class="chart-box sm"><canvas id="lotChart" role="img" aria-label="Revenue by lot"></canvas></div></section>
+          <section class="panel span-12"><div class="panel-head"><h2>When bookings start</h2><span class="muted small">Completed bookings, last 30 days (weekday by hour). Hover a square for the count.</span></div><div id="heat" class="heat" role="img" aria-label="Heatmap of booking starts by weekday and hour"></div></section>
+        </div>
+      </section>
+
+      <!-- ================= lots and bays ================= -->
+      <section class="pane" id="pane-lots" role="tabpanel" aria-labelledby="tab-lots" hidden>
+        <div class="pane-head">
+          <div><h1>Lots and bays</h1><p>Add parking locations, change rates and hours, and design the bay layout.</p></div>
+          <div class="pane-actions"><button class="btn btn-primary" type="button" data-act="add-lot" data-tip="Create a new car park with its own bay layout"><svg><use href="#i-plus"/></svg>Add parking location</button></div>
+        </div>
+        <div class="tbl-wrap" id="lotsTable" style="margin-bottom:22px"></div>
+        <section class="panel">
+          <div class="panel-head"><h2>Bay editor</h2><span class="muted small" id="bayMeta"></span></div>
+          <div class="editor-bar">
+            <label class="sr-only" for="bayLot">Lot to edit</label><select class="select" id="bayLot" data-tip="Choose which car park to edit"></select>
+            <button class="btn btn-primary btn-sm" type="button" id="addBaysBtn" data-tip="Fills empty spots first, then adds new rows"><svg><use href="#i-plus"/></svg>Add bays</button>
+            <button class="btn btn-ghost btn-sm" type="button" id="addRowBtn" data-tip="Adds a whole new row of bays at the bottom">Add a row</button>
+            <button class="btn btn-ghost btn-sm" type="button" id="burstBtn" data-tip="Pretend 8 extra cars just drove in, to see prices and alerts react">Simulate rush (+8)</button>
+            <button class="btn btn-ghost btn-sm" type="button" id="clearBtn" data-tip="Remove the simulated walk-in cars">Clear walk-ins</button>
+          </div>
+          <p class="help" style="margin:0 0 10px">Click a bay to edit its type, close it for maintenance or delete it. Click a "+" to add a bay in that spot. Use arrow keys to move between bays.</p>
+          <div id="adminMap" class="admin-map"><div class="skeleton" style="height:300px"></div></div>
+          <div class="legend"><span><i class="lg-free"></i>Free</span><span><i class="lg-held"></i>Held for a booking</span><span><i class="lg-taken"></i>Taken</span><span><i class="lg-maint"></i>Closed for maintenance</span></div>
+        </section>
+      </section>
+
+      <!-- ================= bookings ================= -->
+      <section class="pane" id="pane-bookings" role="tabpanel" aria-labelledby="tab-bookings" hidden>
+        <div class="pane-head"><div><h1>Bookings</h1><p>Every reservation across all lots. Click a row to see details or act on it.</p></div></div>
+        <div class="toolbar">
+          <div class="search"><svg><use href="#i-search"/></svg><label class="sr-only" for="bkSearch">Search bookings</label><input class="input" id="bkSearch" data-tip="Type part of a ticket code, number plate, driver or lot name" type="search" placeholder="Search ticket, vehicle, driver or lot" autocomplete="off"></div>
+          <div class="chip-row" id="bkStatus" role="group" aria-label="Filter by status" style="margin:0">
+            <button class="chip" type="button" data-status="" data-tip="Show every booking" aria-pressed="true">All</button>
+            <button class="chip" type="button" data-status="reserved" data-tip="Booked but not yet arrived"  aria-pressed="false">Reserved</button>
+            <button class="chip" type="button" data-status="active" data-tip="Checked in and parked right now"  aria-pressed="false">Parked</button>
+            <button class="chip" type="button" data-status="completed" data-tip="Finished and paid"  aria-pressed="false">Completed</button>
+            <button class="chip" type="button" data-status="cancelled" data-tip="Cancelled before arrival"  aria-pressed="false">Cancelled</button>
+            <button class="chip" type="button" data-status="no_show" data-tip="Bay was released because nobody arrived"  aria-pressed="false">No-show</button>
+          </div>
+        </div>
+        <div class="tbl-wrap" id="bkTable"></div>
+      </section>
+
+      <!-- ================= users ================= -->
+      <section class="pane" id="pane-users" role="tabpanel" aria-labelledby="tab-users" hidden>
+        <div class="pane-head"><div><h1>Users</h1><p>Promote operators, disable accounts and see who parks the most.</p></div></div>
+        <div class="toolbar"><div class="search"><svg><use href="#i-search"/></svg><label class="sr-only" for="usSearch">Search users</label><input class="input" id="usSearch" data-tip="Type part of a name or email address" type="search" placeholder="Search name or email" autocomplete="off"></div></div>
+        <div class="tbl-wrap" id="usTable"></div>
+      </section>
+
+      <!-- ================= alerts ================= -->
+      <section class="pane" id="pane-alerts" role="tabpanel" aria-labelledby="tab-alerts" hidden>
+        <div class="pane-head"><div><h1>Alerts</h1><p>Sessions the anomaly model and the plate rule flagged in the last 30 days. <span id="alMeta"></span></p></div></div>
+        <div class="tbl-wrap" id="alTable"></div>
+      </section>
+
+      <!-- ================= pricing and AI ================= -->
+      <section class="pane" id="pane-settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
+        <div class="pane-head"><div><h1>Pricing and AI</h1><p>Control how prices react to demand and what the models assume about conditions.</p></div></div>
+        <div class="settings-grid">
+          <section class="panel">
+            <div class="panel-head"><h2>Pricing rules</h2></div>
+            <div class="form-grid">
+              <label class="field"><span>Booking fee</span><input class="input" id="fFee" data-tip="A flat fee added to every booking" type="number" min="0" max="500" step="1"><div class="help">Charged once per booking.</div></label>
+              <span></span>
+              <label class="field"><span>Price floor (x base rate)</span><input class="input" id="fMin" data-tip="Prices never drop below this share of the base rate" type="number" min="0.5" max="1" step="0.05"><div class="help">Lowest multiplier in quiet hours.</div></label>
+              <label class="field"><span>Price cap (x base rate)</span><input class="input" id="fMax" data-tip="Prices never rise above this multiple of the base rate" type="number" min="1" max="3" step="0.05"><div class="help">Highest multiplier in rush hours.</div></label>
+            </div>
+            <table class="price-preview" id="pricePreview"></table>
+            <div class="actions" style="margin-top:14px"><button class="btn btn-primary" type="button" id="savePricing" data-tip="New quotes use these rules straight away">Save pricing</button></div>
+          </section>
+          <section class="panel">
+            <div class="panel-head"><h2>Conditions the forecast uses</h2></div>
+            <div style="display:grid;gap:14px">
+              <label class="switch"><input type="checkbox" id="swRain" data-tip="Tell the forecast it is raining in every city"><span class="track"></span>Rain mode</label>
+              <label class="switch"><input type="checkbox" id="swEvent" data-tip="Tell the forecast there is a big event nearby"><span class="track"></span>Event nearby</label>
+            </div>
+            <p class="help" style="margin-top:12px">These feed the occupancy model for every lot. Forecasts, prices and the assistant's answers update straight away.</p>
+          </section>
+          <section class="panel" style="grid-column:1/-1">
+            <div class="panel-head"><h2>Model report</h2><button class="btn btn-ghost btn-sm" id="retrainBtn" type="button" data-tip="Train every model again from scratch. Takes a few seconds.">Retrain now</button></div>
+            <table class="tbl metric-tbl" id="modelTbl"></table>
+            <p class="help" id="modelMeta"></p>
+          </section>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/chart.umd.js') }}"></script>
+<script src="{{ url_for('static', filename='js/map.js') }}?v={{ asset_v }}"></script>
+<script src="{{ url_for('static', filename='js/admin.js') }}?v={{ asset_v }}"></script>
+{% endblock %}

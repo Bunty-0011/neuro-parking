@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} | Neuro Parking{% endblock %}
+{% block page %}error{% endblock %}
+{% block content %}
+<div class="container"><div class="error-page">
+  <svg class="cone" aria-hidden="true"><use href="#cone"/></svg>
+  <div class="code-big">{{ code }}</div>
+  <h1>{{ title }}</h1>
+  <p class="muted">{{ message }}</p>
+  <a class="btn btn-primary" href="/" data-tip="Go back to the main entrance">Back to home</a> <a class="btn btn-ghost" href="/lots" data-tip="See which car parks have space">Find parking</a>
+</div></div>
+{% endblock %}

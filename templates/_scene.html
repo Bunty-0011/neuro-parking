@@ -1,0 +1,50 @@
+{# Top-down illustration of a car park: parked cars, a few free bays and one car arriving through the boom barrier. #}
+{% set xs = [100, 178, 256, 334, 412, 490] %}
+{% set top = [('sc-c2', 0), ('sc-c1', 0), (None, 1), ('sc-c4', 0), ('sc-c5', 0), (None, 2)] %}
+{% set bot = [(None, 1), ('sc-c3', 0), ('sc-c0', 0), ('sc-c6', 0), (None, 1), ('sc-c4', 0)] %}
+<svg class="scene-svg" viewBox="0 0 620 420" role="img" aria-label="Illustration of a car park seen from above: parked cars, a few free bays lit green, and a car waiting at the boom barrier">
+  <defs>
+    <pattern id="armstripes" width="12" height="38" patternUnits="userSpaceOnUse"><rect width="12" height="19" class="sc-arm-a"/><rect y="19" width="12" height="19" class="sc-arm-b"/></pattern>
+  </defs>
+  <rect class="sc-ground" width="620" height="420" rx="26"/>
+  <rect class="sc-curb" x="0" y="0" width="620" height="14" rx="7"/>
+  <rect class="sc-curb" x="0" y="406" width="620" height="14" rx="7"/>
+  <path class="sc-back" d="M100 26H568M100 394H568"/>
+  <path class="sc-line" d="M100 26V130M178 26V130M256 26V130M334 26V130M412 26V130M490 26V130M568 26V130"/>
+  <path class="sc-line" d="M100 290V394M178 290V394M256 290V394M334 290V394M412 290V394M490 290V394M568 290V394"/>
+  <path class="sc-center" d="M36 210H592"/>
+  <path class="sc-arrow" d="M120 238l14 12-14 12M142 238l14 12-14 12"/>
+  <path class="sc-arrow" d="M520 164l-14 12 14 12M542 164l-14 12 14 12"/>
+
+  {% for i in range(6) %}
+    {% set cx = xs[i] + 39 %}
+    {% set t = top[i] %}
+    {% if t[0] %}
+      <use class="sc-car {{ t[0] }}" href="#car" width="40" height="76" transform="translate({{ cx - 19 }},44) scale(.95)"/>
+      <rect class="sc-led-taken" x="{{ cx - 9 }}" y="117" width="18" height="6" rx="3"/>
+    {% else %}
+      <rect class="sc-free" x="{{ xs[i] + 5 }}" y="30" width="68" height="96" rx="8"/>
+      <rect class="sc-led-free" x="{{ cx - 9 }}" y="117" width="18" height="6" rx="3"/>
+      {% if t[1] == 2 %}
+        <rect class="sc-best" x="{{ xs[i] + 5 }}" y="30" width="68" height="96" rx="8"/>
+        <rect class="sc-tag" x="{{ cx - 24 }}" y="40" width="48" height="22" rx="11"/>
+        <text class="sc-tag-t" x="{{ cx }}" y="56" text-anchor="middle">Best</text>
+      {% endif %}
+    {% endif %}
+    {% set b = bot[i] %}
+    {% if b[0] %}
+      <use class="sc-car {{ b[0] }}" href="#car" width="40" height="76" transform="translate({{ cx + 19 }},{{ 306 + 72 }}) rotate(180) scale(.95)"/>
+      <rect class="sc-led-taken" x="{{ cx - 9 }}" y="297" width="18" height="6" rx="3"/>
+    {% else %}
+      <rect class="sc-free" x="{{ xs[i] + 5 }}" y="294" width="68" height="96" rx="8"/>
+      <rect class="sc-led-free" x="{{ cx - 9 }}" y="297" width="18" height="6" rx="3"/>
+    {% endif %}
+  {% endfor %}
+
+  <rect class="sc-housing" x="56" y="290" width="30" height="36" rx="8"/>
+  <rect class="sc-boom" x="65" y="134" width="12" height="156" rx="6" fill="url(#armstripes)"/>
+  <circle cx="71" cy="308" r="5" fill="#e58b8b"/>
+  <rect class="sc-sign" x="14" y="344" width="38" height="38" rx="9"/>
+  <text class="sc-sign-t" x="33" y="373" text-anchor="middle">P</text>
+  <g class="sc-drive"><use class="sc-car sc-c3" href="#car" width="40" height="76" transform="translate(48,232) rotate(90) scale(.95)"/></g>
+</svg>

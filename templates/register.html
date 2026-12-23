@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Sign up | Neuro Parking{% endblock %}
+{% block page %}auth{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="auth-shell">
+    <div class="auth-art">
+      <h1>Take a ticket. It's free.</h1>
+      <p>One account lets you hold bays at every car park, extend your stay from your phone and pay only for the time you use.</p>
+      <div class="scene">{% include "_scene.html" %}</div>
+    </div>
+    <div class="auth {% if error %}shake{% endif %}">
+      <div class="auth-card">
+        <div class="ticket-head"><h1>Sign up</h1><span class="tk">NEW</span></div>
+        {% if error %}<div class="alert" role="alert">{{ error }}</div>{% endif %}
+        <form method="post" action="/register">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <label class="field"><span>Full name</span><input class="input" name="name" value="{{ form.get('name','') }}" autocomplete="name" required maxlength="60" data-tip="Shown on your tickets"></label>
+          <label class="field"><span>Email</span><input class="input" type="email" name="email" value="{{ form.get('email','') }}" autocomplete="email" required data-tip="Used to log in and to find your tickets"></label>
+          <label class="field"><span>Phone (optional)</span><input class="input" type="tel" name="phone" value="{{ form.get('phone','') }}" autocomplete="tel" inputmode="numeric" data-tip="Only used if the attendant needs to reach you about your car"></label>
+          <label class="field"><span>Password</span><input class="input" type="password" name="password" autocomplete="new-password" minlength="8" required data-tip="At least 8 characters with a letter and a number"><div class="help">8+ characters with a letter and a number.</div></label>
+          <button class="btn btn-primary btn-block btn-lg" type="submit">Create account</button>
+        </form>
+        <p class="small muted" style="margin:16px 0 0">Already have an account? <a href="/login">Log in</a></p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

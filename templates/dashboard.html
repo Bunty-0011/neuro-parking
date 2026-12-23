@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}My bookings | Neuro Parking{% endblock %}
+{% block page %}dashboard{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="page-head" data-level="P3"><h1>My bookings</h1><p>Hi {{ user.name.split(' ')[0] }}. The car you have parked, your upcoming reservations and your history are all here.</p></div>
+  <div id="nowParking"></div>
+  <div class="stat-strip" id="stats"></div>
+  <div class="panel-head"><h2 style="font-size:1.8rem;margin:0">Reservations and history</h2><a class="btn btn-primary btn-sm" href="/lots" data-tip="Pick a car park and reserve a bay">New booking</a></div>
+  <div class="tbl-wrap" id="history" style="margin-bottom:50px"><div class="empty"><div class="skeleton" style="height:120px"></div></div></div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/dashboard.js') }}?v={{ asset_v }}"></script>{% endblock %}

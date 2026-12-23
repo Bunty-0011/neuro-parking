@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}{{ lot.name }} | Neuro Parking{% endblock %}
+{% block page %}lot{% endblock %}
+{% block bodyattrs %}data-lot-id="{{ lot.id }}" data-base-rate="{{ lot.base_rate }}"{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="lot-head">
+    <span class="p-sign lg" aria-hidden="true">P</span>
+    <div>
+      <h1>{{ lot.name }}</h1>
+      <div class="meta"><span>{{ lot.address }}</span><span>{{ 'Covered' if lot.covered else 'Open air' }}</span>
+        <span id="hoursMeta">{% if lot.open_hour == 0 and lot.close_hour == 24 %}Open 24 hours{% else %}Open {{ '%02d' % lot.open_hour }}:00 to {{ '%02d' % (lot.close_hour % 24) }}:00{% endif %}</span></div>
+    </div>
+    <div class="live" id="liveBox" aria-live="polite" data-tip="Free bays right now, straight from the bay sensors"></div>
+  </div>
+
+  <div class="lot-layout">
+    <div>
+      <section class="panel" aria-labelledby="map-h">
+        <div class="panel-head"><h2 id="map-h">Choose your bay</h2>
+          <div class="chip-row" role="group" aria-label="Highlight bay type" style="margin:0">
+            <button class="chip" type="button" data-hl="ev" aria-pressed="false" data-tip="Dim everything except EV charging bays">EV</button>
+            <button class="chip" type="button" data-hl="accessible" aria-pressed="false" data-tip="Dim everything except accessible bays next to the entrance">Accessible</button>
+            <button class="chip" type="button" data-hl="compact" aria-pressed="false" data-tip="Dim everything except compact bays for small cars and bikes">Compact</button>
+          </div>
+        </div>
+        <div id="map"><div class="skeleton" style="height:360px"></div></div>
+        <div class="legend" aria-label="Map legend">
+          <span><i class="lg-free"></i>Free</span><span><i class="lg-held"></i>Held for a booking</span><span><i class="lg-taken"></i>Taken</span><span><i class="lg-maint"></i>Closed for maintenance</span>
+          <span><svg width="14" height="14" style="color:var(--free-ink)"><use href="#bolt"/></svg>EV charger</span><span><svg width="14" height="14"><use href="#wheel"/></svg>Accessible</span>
+        </div>
+      </section>
+
+      <section class="panel forecast-panel" style="margin-top:26px" aria-labelledby="fc-h">
+        <div class="forecast-top">
+          <div><h2 id="fc-h" style="margin:0">Forecast and price</h2><p class="muted small" style="margin:4px 0 0">Predicted occupancy and hourly price for the next 18 hours.</p></div>
+          <div class="chip-row" role="group" aria-label="What-if conditions" style="margin:0">
+            <button class="chip" type="button" data-what="rain" aria-pressed="false" data-tip="Re-run the forecast as if it rains. Rain pushes people towards covered, close-by parking.">What if it rains</button>
+            <button class="chip" type="button" data-what="event" aria-pressed="false" data-tip="Re-run the forecast as if there is a big event nearby">What if there's an event</button>
+          </div>
+        </div>
+        <div class="callouts" id="callouts"></div>
+        <div class="chart-box"><canvas id="fcChart" role="img" aria-label="Forecast occupancy and price chart"></canvas></div>
+      </section>
+    </div>
+
+    <div class="book-wrap">
+    <aside class="book-panel" aria-labelledby="book-h">
+      <div class="ticket-head"><h2 id="book-h">Book a bay</h2><span class="tk">ENTRY</span></div>
+      <form id="bookForm" novalidate>
+        <label class="field"><span>Arrive</span><input class="input" type="datetime-local" id="start" required data-tip="When you expect to reach the barrier. You can book up to 7 days ahead."></label>
+        <label class="field"><span>Stay for <b id="hoursOut">2 h</b></span>
+          <input type="range" id="hours" min="0.5" max="24" step="0.5" value="2" data-tip="Drag to set how long you will stay. You can extend later if the bay is free.">
+          <div class="help" id="stayHint"></div>
+        </label>
+        <div>
+          <label class="field"><span>Vehicle</span>
+            <select class="select" id="vtype" data-tip="Decides which bays you can use and which ones we recommend"><option value="car">Car</option><option value="suv">SUV</option><option value="bike">Bike</option><option value="ev">Electric car</option></select></label>
+          <label class="field"><span>Number plate</span><span class="plate-wrap" style="display:block"><input class="input plate" id="plate" maxlength="13" placeholder="RJ14CV0001" autocomplete="off" required data-tip="Your registration number, for example RJ14CV0001. Spaces are fine."></span></label>
+        </div>
+        <label class="check" data-tip="Needed for the accessible bays next to the entrance"><input type="checkbox" id="acc"> <span>I hold an accessibility parking permit</span></label>
+
+        <div id="recs" class="rec-list" aria-live="polite"></div>
+        <div class="bay-pick" id="bayPick"><div class="muted small">Tap a free bay on the map, or take the AI pick.</div></div>
+
+        <div class="price-box" id="priceBox"></div>
+        {% if user %}
+          <button class="btn btn-paint btn-lg btn-block" type="submit" id="bookBtn" data-tip="Review the details first. Nothing is charged until you leave.">Confirm booking</button>
+        {% else %}
+          <a class="btn btn-primary btn-lg btn-block" href="/login?next=/lot/{{ lot.id }}" data-tip="You need an account to hold a bay. It takes a minute.">Log in to book</a>
+        {% endif %}
+      </form>
+    </aside>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/chart.umd.js') }}"></script>
+<script src="{{ url_for('static', filename='js/map.js') }}?v={{ asset_v }}"></script>
+<script src="{{ url_for('static', filename='js/lot.js') }}?v={{ asset_v }}"></script>
+{% endblock %}

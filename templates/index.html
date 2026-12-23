@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block page %}home{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <div>
+      <h1>Know there's a <em>bay</em> before you drive in.</h1>
+      <p class="lede">Neuro Parking shows which car parks have space right now, what they will look like in a few hours, and which bay to head for. Book it, scan the QR at the barrier, park.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary btn-lg" href="/lots" data-tip="See every car park with live free bays and today's price">Find parking</a>
+        <button class="btn btn-ghost btn-lg" type="button" data-open-chat data-tip="Chat with Neuro. Try &quot;parking kahan milegi&quot; or &quot;cheapest lot now&quot;">Ask Neuro</button>
+      </div>
+    </div>
+    <div class="scene">
+      {% include "_scene.html" %}
+    </div>
+  </div>
+  <div class="container gantry-wrap">
+    <div class="board" aria-label="Live free bays by lot" data-tip="Live numbers from the bay sensors. Click a lot to open its bay map.">
+      <div class="board-head"><span>Free bays now</span><span><span class="live-dot"></span>Live</span></div>
+      <div id="board">
+        {% for i in range(5) %}<div class="board-row"><div class="skeleton" style="height:44px;opacity:.25"></div></div>{% endfor %}
+      </div>
+    </div>
+  </div>
+  <div class="hero-floor" aria-hidden="true"></div>
+</section>
+
+<section class="section" aria-labelledby="steps-h">
+  <div class="container">
+    <div class="section-head"><h2 id="steps-h">From the road to your bay in four stubs</h2></div>
+    <div class="ticket-strip">
+      <div class="step" data-tip="Each lot shows free bays, today's price and a six-hour forecast, so you can choose before you set off."><span class="num">1</span><h3>Pick a car park</h3><p>See live free bays, the price right now and how busy it will be in a few hours.</p></div>
+      <div class="step" data-tip="The recommendation scores walking distance, vehicle fit and empty neighbours. You can still tap any green bay."><span class="num">2</span><h3>Choose your bay</h3><p>We light up the best match for your vehicle. Tap any free bay if you prefer another.</p></div>
+      <div class="step" data-tip="The hourly price you see is locked the moment you confirm. Free cancellation until 30 minutes before arrival."><span class="num">3</span><h3>Book and get a QR</h3><p>Enter your number plate. The hourly price is locked once you confirm.</p></div>
+      <div class="step" data-tip="You pay for the minutes you actually used, rounded to 15 minutes, with a 30 minute minimum."><span class="num">4</span><h3>Park, pay on exit</h3><p>Scan at the barrier and pay only for the time you really used.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="ai-h" style="padding-top:0">
+  <div class="container">
+    <div class="section-head">
+      <h2 id="ai-h">Follow the signs to what the AI does</h2>
+      <p>Six helpers work behind the screens. The numbers are measured on held-out data from the last training run.</p>
+    </div>
+    <div class="way">
+      <div class="way-row" data-tip="Gradient boosting. It learns the daily and weekly rhythm of each lot type and how rain or an event changes it."><span class="way-lvl" aria-hidden="true">P1</span>
+        <div class="way-body"><h3>Occupancy forecast</h3><p>Predicts how full each car park will be at any hour of the week, including rainy days and events. It drives the forecast chart, the best time to arrive and the price.</p></div>
+        <div class="way-metric">±{{ ml.occupancy.mae_pct_points }} pts<small>average error on unseen hours (guessing the average: ±{{ ml.occupancy.baseline_mae_pct_points }})</small></div></div>
+      <div class="way-row" data-tip="A simple, explainable curve: quiet hours go down to the floor price, rush hours climb to the cap. Operators set both."><span class="way-lvl" aria-hidden="true">P2</span>
+        <div class="way-body"><h3>Fair dynamic pricing</h3><p>The hourly rate follows forecast demand across your whole stay. Quiet hours cost less, busy hours cost more, and the quote always shows why.</p></div>
+        <div class="way-metric">x0.85 to x2.0<small>hourly price range, locked at booking</small></div></div>
+      <div class="way-row" data-tip="EV and accessible bays are protected: you only see them as suggestions if you need them."><span class="way-lvl" aria-hidden="true">P3</span>
+        <div class="way-body"><h3>Smart bay picks</h3><p>Every free bay is scored on walking distance, fit for your vehicle, empty neighbours and how scarce its type is, so EV and accessible bays stay free for those who need them.</p></div>
+        <div class="way-metric">Top 3<small>bays ranked for your vehicle</small></div></div>
+      <div class="way-row" data-tip="Random forest trained on lot type, hour, weekday and vehicle. Used for the suggested stay length."><span class="way-lvl" aria-hidden="true">P4</span>
+        <div class="way-body"><h3>Stay-time suggestion</h3><p>Suggests how long people usually park at this lot and hour, so you book the right duration the first time.</p></div>
+        <div class="way-metric">±{{ ml.duration.mae_minutes|round|int }} min<small>stay-length error (guessing the average: ±{{ ml.duration.baseline_mae_minutes|round|int }})</small></div></div>
+      <div class="way-row" data-tip="Isolation forest. No fraud labels were used, it simply learns what a normal session looks like."><span class="way-lvl" aria-hidden="true">P5</span>
+        <div class="way-body"><h3>Overstay and fraud watch</h3><p>Operators get a ranked list of unusual sessions, from day-long overstays to zero-fee long stays, plus vehicles booked in two lots at once.</p></div>
+        <div class="way-metric">{{ (ml.anomaly.recall * 100)|round|int }}%<small>of planted anomalies caught</small></div></div>
+      <div class="way-row" data-tip="TF-IDF on characters and words plus logistic regression. Typos and mixed English-Hindi spelling are fine."><span class="way-lvl" aria-hidden="true">P6</span>
+        <div class="way-body"><h3>An assistant that speaks Hinglish</h3><p>Ask "parking kahan milegi" or "cheapest lot now". Neuro works out what you mean, then answers from live bay data.</p></div>
+        <div class="way-metric">{{ (ml.intent.cv_accuracy * 100)|round|int }}%<small>intent accuracy, 4-fold cross-validated</small></div></div>
+    </div>
+    <p class="note-bar">Models are trained on simulated demand patterns, so these figures show how the system behaves, not real-world accuracy. Plug in real sensor history and run <code>python -m ml.train</code> to retrain.</p>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/home.js') }}?v={{ asset_v }}"></script>{% endblock %}

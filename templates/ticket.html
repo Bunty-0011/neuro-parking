@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Ticket {{ b.code }} | Neuro Parking{% endblock %}
+{% block page %}ticket{% endblock %}
+{% block bodyattrs %}data-code="{{ b.code }}"{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="ticket-wrap">
+    <article class="ticket" aria-label="Parking ticket {{ b.code }}">
+      <div class="ticket-stub">
+        <div class="qr" role="img" aria-label="QR code for ticket {{ b.code }}" data-tip="Hold this up to the scanner at the barrier">{{ qr|safe }}</div>
+        <div class="code" data-tip="Your ticket number. Quote it if you need help from the attendant.">{{ b.code }}</div>
+        <div class="muted small">Scan at the barrier</div>
+      </div>
+      <div class="ticket-body">
+        <span class="stamp s-reserved" id="statusPill">...</span>
+        <div class="muted small">{{ b.lot_name }}</div>
+        <h1 id="bayTitle">Bay {{ b.slot_label }}</h1>
+        <dl class="kv" id="kv"></dl>
+        <div id="live"></div>
+        <div class="actions" id="actions"></div>
+      </div>
+    </article>
+    <p class="muted small" style="margin-top:16px">Check-in opens 30 minutes before your start time. Bays are released if you haven't checked in 30 minutes after it.</p>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/ticket.js') }}?v={{ asset_v }}"></script>{% endblock %}
